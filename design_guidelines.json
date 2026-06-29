@@ -1,0 +1,119 @@
+{
+  "theme_and_archetype": {
+    "domain": "Islamic Learning Platform",
+    "theme": "Light",
+    "archetype": "Archetype 1 (Organic & Earthy) blended with Archetype 5 (Luxury)",
+    "description": "A premium, serene, and scholarly aesthetic. Moves away from typical 'AI slop' and generic tech gradients. The design embraces 'Quiet Luxury' with high-contrast serif headings, deeply rooted but modern color palettes (Deep Emerald and Matte Gold on Alabaster), and generous whitespace to create a tranquil space for spiritual learning."
+  },
+  "colors": {
+    "background": "#FDFBF7",
+    "surface": "#FFFFFF",
+    "surface_muted": "#F3EFE9",
+    "primary": "#0F3830",
+    "primary_hover": "#174F44",
+    "accent": "#C2A26C",
+    "accent_hover": "#D8B880",
+    "text_main": "#181C1A",
+    "text_muted": "#646E68",
+    "border": "#E8E2D9",
+    "success": "#2E6652",
+    "warning": "#B88A44",
+    "error": "#8A3333"
+  },
+  "typography": {
+    "font_families": {
+      "heading": "'Playfair Display', serif",
+      "body": "'Outfit', sans-serif",
+      "arabic": "'Amiri', serif"
+    },
+    "hierarchy": {
+      "h1": "text-5xl sm:text-6xl tracking-tight leading-tight",
+      "h2": "text-3xl sm:text-4xl tracking-tight leading-snug",
+      "h3": "text-xl sm:text-2xl leading-snug",
+      "body": "text-base leading-relaxed tracking-normal",
+      "small": "text-sm tracking-wide text-muted",
+      "arabic_large": "text-4xl sm:text-5xl leading-loose text-right",
+      "arabic_body": "text-2xl sm:text-3xl leading-loose text-right"
+    },
+    "rules": {
+      "headings": "Use 'Playfair Display' for all main English/Indonesian headings. It adds a sophisticated, scholarly touch.",
+      "body": "Use 'Outfit' for UI text, labels, and long-form reading. It provides geometric clarity.",
+      "arabic": "Use 'Amiri' for Quranic verses and Arabic titles. Always provide higher `leading` (line-height) for Arabic text to accommodate diacritics.",
+      "anti_pattern": "Do NOT use Inter or Roboto for headings. Avoid overly decorative Islamic fonts that compromise legibility."
+    }
+  },
+  "layout_and_spacing": {
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+    "reading_container": "max-w-3xl mx-auto px-4 sm:px-6 lg:px-8",
+    "spacing_philosophy": "Generous Spacing. Use p-8 or p-12 for cards and sections to let content breathe. Avoid cramped UI.",
+    "border_radius": "rounded-2xl for major containers, rounded-xl for inner elements, rounded-full for badges/buttons.",
+    "grids": {
+      "categories": "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8",
+      "bento_hero": "grid-cols-1 lg:grid-cols-12 gap-8"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-[#0F3830] text-white hover:bg-[#174F44] transition-colors rounded-full px-8 py-3 text-sm font-medium tracking-wide",
+      "secondary": "bg-transparent border border-[#0F3830] text-[#0F3830] hover:bg-[#F3EFE9] transition-colors rounded-full px-8 py-3 text-sm font-medium tracking-wide",
+      "accent": "bg-[#C2A26C] text-white hover:bg-[#D8B880] transition-colors rounded-full px-8 py-3 text-sm font-medium tracking-wide"
+    },
+    "cards": {
+      "default": "bg-white border border-[#E8E2D9] rounded-2xl p-8 hover:shadow-xl hover:shadow-[#0F3830]/5 transition-all duration-300",
+      "glass": "backdrop-blur-xl bg-white/70 border border-white/40 shadow-sm rounded-2xl"
+    },
+    "navigation": {
+      "header": "Sticky top-0 z-50 backdrop-blur-xl bg-[#FDFBF7]/80 border-b border-[#E8E2D9] transition-all",
+      "toc_sidebar": "Sticky top-24 hidden lg:block w-64 border-l border-[#E8E2D9] pl-6 space-y-4"
+    },
+    "ai_tutor": {
+      "panel": "Glassmorphism design (backdrop-blur-xl bg-white/80). Clean, chat-bubble interface. Avatar should be minimal (e.g., an abstract geometric icon or refined logo).",
+      "user_bubble": "bg-[#F3EFE9] text-[#181C1A] rounded-2xl rounded-tr-sm p-4",
+      "ai_bubble": "bg-[#0F3830] text-white rounded-2xl rounded-tl-sm p-4"
+    },
+    "badges": {
+      "category": "inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-[#F3EFE9] text-[#0F3830]"
+    }
+  },
+  "motion": {
+    "transitions": "Use smooth, elegant transitions. transition-all duration-300 ease-in-out.",
+    "page_load": "Fade-in and slight slide-up (translate-y-4 to translate-y-0) for hero elements and lists.",
+    "hover": "Subtle lifts (-translate-y-1) for cards, soft shadow expansion."
+  },
+  "media": {
+    "icons": "lucide-react (use stroke-width 1.5 for a lighter, premium feel)",
+    "image_urls": {
+      "hero_background": {
+        "url": "https://images.unsplash.com/photo-1767692255488-24dad9e00138",
+        "description": "An elegant, sunlit architectural archway. Perfect for the hero section background, masked with a gradient overlay (e.g., bg-white/80 to transparent) so text remains readable."
+      },
+      "materials_reading": {
+        "url": "https://images.unsplash.com/photo-1563267292-b787b0ae72bf",
+        "description": "Warm, soft light on book pages. Use for generic material placeholders or 'Keep Reading' section background."
+      },
+      "serene_nature": {
+        "url": "https://images.pexels.com/photos/13643040/pexels-photo-13643040.jpeg",
+        "description": "Minimalist serene misty landscape. Can be used for the AI Tutor empty state background or category headers."
+      }
+    }
+  },
+  "testing_attributes": {
+    "rule": "All interactive and key informational elements MUST include a data-testid attribute using kebab-case and role-based naming.",
+    "examples": [
+      "data-testid='hero-cta-button'",
+      "data-testid='category-card-sirah'",
+      "data-testid='lesson-detail-title'",
+      "data-testid='toc-link-intro'",
+      "data-testid='ai-chat-input'",
+      "data-testid='ai-chat-submit'"
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Install Google Fonts in index.html: <link href=\"https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Outfit:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap\" rel=\"stylesheet\">",
+    "Configure Tailwind with the exact color hex codes and font families mapped to 'sans', 'serif', and 'arabic' classes.",
+    "Ensure all Islamic terminologies and Arabic text display correctly (RTL support for Arabic text blocks, larger line heights).",
+    "Build a robust Table of Contents (ToC) on the 'Detail Materi' page that uses intersection observers to highlight the active section.",
+    "Implement the AI Tutor as either a floating panel (bottom-right) or a dedicated sliding sidebar that persists across learning pages without interrupting the reading flow.",
+    "Do not use generic blue/purple AI gradients. Maintain the Organic/Luxury color palette consistently."
+  ]
+}
