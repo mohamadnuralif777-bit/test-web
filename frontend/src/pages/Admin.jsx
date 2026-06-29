@@ -35,6 +35,7 @@ const emptyForm = {
   level: "Pemula",
   duration: 15,
   excerpt: "",
+  thumbnail: "",
   content_html: "",
 };
 
@@ -118,6 +119,7 @@ export default function Admin() {
       level: full.level || "Pemula",
       duration: full.duration || 15,
       excerpt: full.excerpt || "",
+      thumbnail: full.thumbnail || "",
       content_html: full.content_html || "",
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -344,6 +346,16 @@ export default function Admin() {
                 onChange={(e) => setField("excerpt", e.target.value)}
                 rows={2}
                 className="input resize-none"
+              />
+            </Field>
+
+            <Field label="Thumbnail (URL gambar, opsional — default ikon kategori)">
+              <input
+                data-testid="admin-field-thumbnail"
+                value={form.thumbnail}
+                onChange={(e) => setField("thumbnail", e.target.value)}
+                className="input"
+                placeholder="https://..."
               />
             </Field>
 

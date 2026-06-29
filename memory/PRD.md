@@ -50,3 +50,17 @@ Table of Contents did not work after deployment.
   strips head/style/script so excerpts stay clean.
 - MateriDetail branches: full-doc mode = slim header + iframe (no ToC); snippet mode = hero + ToC.
 - Verified: imported user's "Adab Terhadap Guru (Interaktif)" — renders identically to source.
+
+## Update (2026-06-29) — Visual revamp + book navigation fix
+- Interactive book nav error FIXED: switched iframe from srcDoc to Blob URL + fixed-height
+  iframe with internal scrolling. Anchor (#bab) and data-target navigation now work exactly
+  like the original standalone file (verified: #bab7->8085px, data-target bab10->9295px, stays blob:).
+- Fonts: ALL Latin -> 'Comic Neue' (Google), ALL Arabic -> 'UthmanicHafs' (KFGQPC HAFS,
+  @font-face from jsdelivr kfgqpc-uthmanic-script-hafs-regular/arabic.otf).
+- Colors: vibrant per-category gradient themes (emerald/teal/terracotta/royal-blue/plum/rose)
+  defined in src/lib/categories.js; applied to category cards, material card covers, hero.
+- Icons/Illustrations: 6 custom AI-generated Islamic category illustrations (image_generation_tool)
+  used as category icons + default material thumbnails.
+- Thumbnails: material cards now show cover image (material.thumbnail || category illustration);
+  added `thumbnail` field to backend MaterialIn + admin form field.
+- Hero redesigned with multi-color gradient + floating illustration cluster.

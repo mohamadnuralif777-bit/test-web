@@ -8,9 +8,9 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        serif: ["'Playfair Display'", "serif"],
-        sans: ["'Outfit'", "sans-serif"],
-        arabic: ["'Amiri'", "serif"],
+        serif: ["'Comic Neue'", "cursive"],
+        sans: ["'Comic Neue'", "sans-serif"],
+        arabic: ["'UthmanicHafs'", "serif"],
       },
       colors: {
         background: 'hsl(var(--background))',

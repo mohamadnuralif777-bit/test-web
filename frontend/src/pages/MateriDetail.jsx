@@ -151,16 +151,8 @@ export default function MateriDetail() {
   if (fullDoc) {
     return (
       <div data-testid="materi-detail-page">
-        <div className="fixed top-[72px] left-0 right-0 z-30 h-1 bg-sand">
-          <div
-            data-testid="reading-progress-bar"
-            className="h-full bg-gold transition-all duration-150"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-
         <div className="bg-emerald-deep text-white">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-between gap-4 flex-wrap">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4 flex-wrap">
             <Link
               to={`/materi?category=${material.category}`}
               data-testid="back-link"
@@ -172,10 +164,16 @@ export default function MateriDetail() {
           </div>
         </div>
 
-        <div className="max-w-6xl mx-auto px-2 sm:px-4 lg:px-6 py-6">
+        <div className="max-w-6xl mx-auto px-2 sm:px-4 lg:px-6 py-4">
           <div className="rounded-2xl overflow-hidden border border-border bg-white shadow-sm">
-            <MaterialContent html={material.content_html} />
+            <MaterialContent
+              html={material.content_html}
+              embedHeight="calc(100vh - 150px)"
+            />
           </div>
+          <p className="text-center text-xs text-muted-foreground mt-3">
+            Buku interaktif ditampilkan persis seperti aslinya — gulir & navigasi di dalam buku.
+          </p>
         </div>
       </div>
     );

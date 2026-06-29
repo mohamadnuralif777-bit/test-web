@@ -5,61 +5,29 @@ import { useEffect, useRef, useState } from "react";
 export const isFullDocument = (html = "") =>
   /<!doctype|<html|<head|<style|<script|<body/i.test(html);
 
-function IframeContent({ html }) {
+function IframeContent({ html, embedHeight }) {
   const ref = useRef(null);
-  const [height, setHeight] = useState(900);
+  const [src, setSrc] = useState("");
 
+  // Use a Blob URL (not srcDoc) so the book's internal anchor navigation
+  // (href="#bab2") and scripts resolve correctly inside the iframe.
   useEffect(() => {
-    const ifr = ref.current;
-    if (!ifr) return;
-    let ro;
-    let clickHandler;
-
-    const onLoad = () => {
-      try {
-        const doc = ifr.contentDocument;
-        if (!doc) return;
-        const measure = () => {
-          const h = Math.max(
-            doc.documentElement.scrollHeight,
-            doc.body ? doc.body.scrollHeight : 0
-          );
-          if (h > 0) setHeight(h);
-        };
-        measure();
-        // Re-measure when interactive content (accordions/quiz) changes size
-        if (doc.body && "ResizeObserver" in window) {
-          ro = new ResizeObserver(measure);
-          ro.observe(doc.body);
-        }
-        clickHandler = () => setTimeout(measure, 400);
-        doc.addEventListener("click", clickHandler);
-        // a couple of delayed measures for late layout/images
-        setTimeout(measure, 500);
-        setTimeout(measure, 1500);
-      } catch (e) {
-        /* same-origin srcdoc; ignore */
-      }
-    };
-
-    ifr.addEventListener("load", onLoad);
-    return () => {
-      ifr.removeEventListener("load", onLoad);
-      if (ro) ro.disconnect();
-    };
+    const blob = new Blob([html || ""], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    setSrc(url);
+    return () => URL.revokeObjectURL(url);
   }, [html]);
 
   return (
     <iframe
       ref={ref}
-      srcDoc={html}
+      src={src}
       title="Materi"
       data-testid="material-iframe"
       sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-modals"
-      loading="lazy"
       style={{
         width: "100%",
-        height: `${height}px`,
+        height: embedHeight,
         border: "none",
         display: "block",
       }}
@@ -67,9 +35,9 @@ function IframeContent({ html }) {
   );
 }
 
-export default function MaterialContent({ html, forwardRef }) {
+export default function MaterialContent({ html, forwardRef, embedHeight = "75vh" }) {
   if (isFullDocument(html)) {
-    return <IframeContent html={html} />;
+    return <IframeContent html={html} embedHeight={embedHeight} />;
   }
   return (
     <div

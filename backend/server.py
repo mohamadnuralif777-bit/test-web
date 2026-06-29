@@ -45,6 +45,7 @@ class MaterialIn(BaseModel):
     level: str = "Pemula"
     duration: int = 15
     excerpt: str = ""
+    thumbnail: str = ""
     content_html: str
     id: Optional[str] = None
 
