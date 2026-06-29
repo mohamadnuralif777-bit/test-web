@@ -49,7 +49,13 @@ export default function MateriDetail() {
     if (material) {
       setMarked(isBookmarked(material.id));
       setDone(isCompleted(material.id));
+      window.dispatchEvent(
+        new CustomEvent("qh-set-material", {
+          detail: { id: material.id, title: material.title },
+        })
+      );
     }
+    return () => window.dispatchEvent(new Event("qh-clear-material"));
   }, [material]);
 
   // Build Table of Contents (only for rich-text snippet materials)

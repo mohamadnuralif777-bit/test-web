@@ -1,13 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MessagesSquare, X, Send, Sparkles } from "lucide-react";
+import { MessagesSquare, X, Send, Sparkles, BookOpen } from "lucide-react";
 import { API } from "@/lib/api";
 import { getSessionId } from "@/lib/storage";
 
-const SUGGESTIONS = [
+const GENERAL_SUGGESTIONS = [
   "Apa pesan utama Surah Al-Ma'un?",
   "Jelaskan keutamaan menuntut ilmu",
   "Apa itu tadabbur Al-Qur'an?",
+];
+
+const materialSuggestions = (title) => [
+  `Ringkas inti dari "${title}"`,
+  "Apa poin terpenting dari materi ini?",
+  "Beri contoh penerapannya dalam kehidupan",
 ];
 
 export default function AITutor() {
@@ -15,12 +21,21 @@ export default function AITutor() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
+  const [material, setMaterial] = useState(null);
   const scrollRef = useRef(null);
 
   useEffect(() => {
     const openHandler = () => setOpen(true);
+    const setMat = (e) => setMaterial(e.detail || null);
+    const clearMat = () => setMaterial(null);
     window.addEventListener("qh-open-tutor", openHandler);
-    return () => window.removeEventListener("qh-open-tutor", openHandler);
+    window.addEventListener("qh-set-material", setMat);
+    window.addEventListener("qh-clear-material", clearMat);
+    return () => {
+      window.removeEventListener("qh-open-tutor", openHandler);
+      window.removeEventListener("qh-set-material", setMat);
+      window.removeEventListener("qh-clear-material", clearMat);
+    };
   }, []);
 
   useEffect(() => {
@@ -28,6 +43,11 @@ export default function AITutor() {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages, open]);
+
+  // Fresh conversation per material context
+  useEffect(() => {
+    setMessages([]);
+  }, [material?.id]);
 
   const send = async (text) => {
     const message = (text ?? input).trim();
@@ -40,7 +60,11 @@ export default function AITutor() {
       const res = await fetch(`${API}/ai/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session_id: getSessionId(), message }),
+        body: JSON.stringify({
+          session_id: getSessionId() + (material ? `:${material.id}` : ""),
+          message,
+          material_id: material ? material.id : null,
+        }),
       });
 
       const reader = res.body.getReader();
@@ -124,11 +148,31 @@ export default function AITutor() {
               <span className="grid place-items-center w-9 h-9 rounded-full bg-gold/20 text-gold">
                 <Sparkles size={18} />
               </span>
-              <div>
+              <div className="min-w-0">
                 <p className="font-serif font-semibold leading-tight">AI Tutor</p>
-                <p className="text-[11px] text-white/60">claude-sonnet-4.6 · siap membantu</p>
+                <p className="text-[11px] text-white/60 truncate">
+                  {material ? (
+                    <span className="inline-flex items-center gap-1">
+                      <BookOpen size={11} /> Membahas: {material.title}
+                    </span>
+                  ) : (
+                    "claude-sonnet-4.6 · siap membantu"
+                  )}
+                </p>
               </div>
             </div>
+
+            {material && (
+              <div
+                data-testid="ai-context-chip"
+                className="bg-gold/15 text-emerald px-4 py-2 text-xs border-b border-border flex items-center gap-2"
+              >
+                <BookOpen size={13} className="text-gold shrink-0" />
+                <span className="truncate">
+                  Siap menjawab pertanyaan tentang materi ini.
+                </span>
+              </div>
+            )}
 
             {/* Messages */}
             <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-5 space-y-4 bg-alabaster">
@@ -138,10 +182,12 @@ export default function AITutor() {
                     أَرَأَيْتَ الَّذِي يُكَذِّبُ بِالدِّينِ
                   </p>
                   <p className="text-sm text-muted-foreground mt-3 mb-5">
-                    Tanyakan apa saja seputar Al-Qur'an, hadits, dan ajaran Islam.
+                    {material
+                      ? `Tanyakan apa saja tentang "${material.title}".`
+                      : "Tanyakan apa saja seputar Al-Qur'an, hadits, dan ajaran Islam."}
                   </p>
                   <div className="space-y-2">
-                    {SUGGESTIONS.map((s) => (
+                    {(material ? materialSuggestions(material.title) : GENERAL_SUGGESTIONS).map((s) => (
                       <button
                         key={s}
                         data-testid="ai-suggestion"

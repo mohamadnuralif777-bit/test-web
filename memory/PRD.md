@@ -71,3 +71,11 @@ Table of Contents did not work after deployment.
   pre-applied via inline script in index.html (no flash). Implemented via `.dark` CSS overrides
   remapping alabaster/sand/ink/white surfaces + shadcn hsl tokens + prose-quran dark colors.
   Category gradients & verse boxes retained for vibrant night look.
+
+## Update (2026-06-29) — Context-aware AI Tutor + Disclaimer
+- AI Tutor now auto-aware of the currently open material: MateriDetail dispatches
+  qh-set-material/qh-clear-material; AITutor sends material_id + per-material session_id;
+  backend injects stripped material text into the system prompt. Panel shows "Membahas: <title>",
+  a context chip, and material-specific suggestions. Verified: tutor cites the open material.
+- Added site disclaimer in footer (data-testid="site-disclaimer"): simplified Islamic content,
+  refer to ustadz/kyai/ulama for deeper study.

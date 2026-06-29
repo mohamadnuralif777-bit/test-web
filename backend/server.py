@@ -36,6 +36,7 @@ logger = logging.getLogger(__name__)
 class ChatRequest(BaseModel):
     session_id: str
     message: str
+    material_id: Optional[str] = None
 
 
 class MaterialIn(BaseModel):
@@ -58,12 +59,16 @@ def slugify(text: str) -> str:
 
 
 def make_excerpt(html: str) -> str:
-    # Drop head/style/script blocks so CSS/JS never leaks into the excerpt
+    return strip_html(html, 220)
+
+
+def strip_html(html: str, limit: int = 6000) -> str:
+    # Drop head/style/script blocks so CSS/JS never leaks into plain text
     cleaned = re.sub(r"<head[\s\S]*?</head>", " ", html, flags=re.IGNORECASE)
     cleaned = re.sub(r"<(script|style)[\s\S]*?</\1>", " ", cleaned, flags=re.IGNORECASE)
     plain = re.sub(r"<[^>]+>", " ", cleaned)
     plain = re.sub(r"\s+", " ", plain).strip()
-    return plain[:220]
+    return plain[:limit]
 
 
 async def require_admin(x_admin_token: str = Header(default="")):
@@ -217,6 +222,19 @@ async def ai_chat(req: ChatRequest):
         transcript += f"{role}: {m['content']}\n"
 
     system_message = SYSTEM_PROMPT
+
+    # Inject the currently-open material so the tutor is ready to discuss it.
+    if req.material_id:
+        mat = await db.materials.find_one({"id": req.material_id}, {"_id": 0})
+        if mat:
+            context = strip_html(mat.get("content_html", ""), 6000)
+            system_message += (
+                "\n\nKONTEKS: Pengguna sedang membuka materi di bawah ini. "
+                "Jadikan ini rujukan utama saat menjawab, dan kaitkan jawabanmu dengan materi ini.\n"
+                f"JUDUL MATERI: {mat.get('title','')}\n"
+                f"ISI MATERI:\n{context}"
+            )
+
     if transcript:
         system_message += "\n\nRiwayat percakapan sebelumnya:\n" + transcript
 

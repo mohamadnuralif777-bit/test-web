@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BookOpen } from "lucide-react";
+import { BookOpen, Info } from "lucide-react";
 
 export default function Footer() {
   return (
@@ -60,6 +60,18 @@ export default function Footer() {
               pertanyaanmu kapan saja, gratis untuk semua.
             </p>
           </div>
+        </div>
+
+        <div
+          data-testid="site-disclaimer"
+          className="mt-12 rounded-2xl border border-gold/30 bg-gold/10 px-6 py-5 flex items-start gap-3"
+        >
+          <Info size={20} className="text-gold shrink-0 mt-0.5" />
+          <p className="text-sm leading-relaxed text-alabaster/85">
+            Website ini dibuat untuk menampung materi-materi agama Islam yang sudah
+            disederhanakan penyampaiannya. Untuk pendalaman lebih lanjut, silakan
+            bertanya pada ustadz, kyai, atau ulama' yang lebih berkompeten.
+          </p>
         </div>
 
         <div className="border-t border-white/10 mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-alabaster/60">
