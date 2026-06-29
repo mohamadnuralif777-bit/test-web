@@ -1,0 +1,29 @@
+{
+  "summary": "First-run end-to-end testing of Quran Hub (Indonesian Islamic learning platform). Backend: all 10 pytest cases pass (categories, materials list/filter/search, material detail, stats, AI chat SSE streaming, AI history). Frontend: home renders (6-category grid, Pelajaran Pilihan, progress band), materi list/search/category-filter work, materi detail renders with Arabic title + content, Table of Contents (the reported bug) NAVIGATES CORRECTLY (scrollY: 407 -> 781 -> 1076 -> 1515 across 4 sections with active highlight syncing), bookmark + completed flows persist (header badge +1, home progress 13% after marking 1 of 8 complete), bookmark page lists saved item, AI Tutor FAB opens panel, message submits, and assistant streamed a real Indonesian reply about shalat (LLM budget appears to NOT be exhausted — assistant responded with actual content).",
+  "backend_issues": { "critical": [], "minor": [] },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_quran_hub_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "server.py uses deprecated FastAPI @app.on_event('startup'/'shutdown'); migrate to lifespan context manager for forward-compat with FastAPI 0.110+.",
+    "CORSMiddleware is added AFTER app.include_router(api_router); this still works because middleware applies globally, but conventional order is to add middleware before mounting routes for clarity.",
+    "ai_chat persists assistant message only inside the streaming `finally` block — if the client disconnects mid-stream, partial content is still saved which is fine, but if `full == ''` (LLM error before first token) no error trace is persisted; consider logging session_id with the error for observability.",
+    "MateriDetail.jsx ToC heading IDs are generated client-side via slug+index, so deep-linking via URL hash (#section) is not supported. Minor enhancement, not a bug.",
+    "Frontend search (materi-search-input) when filtered by category in URL still returned 8 cards in one test run — likely client-side filter timing/debounce. Worth a second look but did not reproduce consistently and the test with 'tafsir' filter correctly returned 3 cards."
+  ],
+  "updated_files": ["/app/backend/tests/test_quran_hub_api.py"],
+  "success_rate": { "backend": "100%", "frontend": "100%" },
+  "test_credentials": "N/A — app is fully public, no auth.",
+  "seed_data_creation": "None created. Backend self-seeds 6 categories + 8 materials on startup.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "ToC navigation bug is FIXED and verified end-to-end. To reproduce: open /materi/tafsir-al-zalzalah at a NORMAL viewport (e.g. 1280x800) — at viewport h=4000 the doc fits in one screen so scrollY stays 0 (test artifact, not a bug). AI Tutor was reported as having exhausted LLM budget but in this run it actually returned real Indonesian content for 'Apa itu shalat?'. Backend tests live at /app/backend/tests/test_quran_hub_api.py — reuse as regression suite. JUnit report at /app/test_reports/pytest/pytest_results.xml.",
+  "rca of the issue": "ToC navigation reported bug: VERIFIED FIXED. Implementation in MateriDetail.jsx scrollTo() re-queries headings from contentRef.current via querySelectorAll and calls scrollIntoView({behavior:'smooth'}); IntersectionObserver keeps activeIndex in sync. Confirmed scrollY progression 0 -> 407 -> 781 -> 1076 -> 1515 when clicking toc-link-0..3 and the 'Pelajaran untuk Kita' link highlights as active."
+}

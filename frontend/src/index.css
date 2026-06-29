@@ -2,74 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-    margin: 0;
-    font-family:
-        -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-        "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-        sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-}
-
-code {
-    font-family:
-        source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
-}
-
 @layer base {
     :root {
-        --background: 0 0% 100%;
-        --foreground: 0 0% 3.9%;
+        --background: 40 43% 98%;
+        --foreground: 150 6% 10%;
         --card: 0 0% 100%;
-        --card-foreground: 0 0% 3.9%;
+        --card-foreground: 150 6% 10%;
         --popover: 0 0% 100%;
-        --popover-foreground: 0 0% 3.9%;
-        --primary: 0 0% 9%;
-        --primary-foreground: 0 0% 98%;
-        --secondary: 0 0% 96.1%;
-        --secondary-foreground: 0 0% 9%;
-        --muted: 0 0% 96.1%;
-        --muted-foreground: 0 0% 45.1%;
-        --accent: 0 0% 96.1%;
-        --accent-foreground: 0 0% 9%;
-        --destructive: 0 84.2% 60.2%;
+        --popover-foreground: 150 6% 10%;
+        --primary: 165 58% 14%;
+        --primary-foreground: 40 43% 98%;
+        --secondary: 38 25% 93%;
+        --secondary-foreground: 165 58% 14%;
+        --muted: 38 25% 93%;
+        --muted-foreground: 155 6% 41%;
+        --accent: 38 41% 59%;
+        --accent-foreground: 0 0% 100%;
+        --destructive: 0 45% 37%;
         --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 89.8%;
-        --input: 0 0% 89.8%;
-        --ring: 0 0% 3.9%;
-        --chart-1: 12 76% 61%;
-        --chart-2: 173 58% 39%;
-        --chart-3: 197 37% 24%;
-        --chart-4: 43 74% 66%;
-        --chart-5: 27 87% 67%;
-        --radius: 0.5rem;
-    }
-    .dark {
-        --background: 0 0% 3.9%;
-        --foreground: 0 0% 98%;
-        --card: 0 0% 3.9%;
-        --card-foreground: 0 0% 98%;
-        --popover: 0 0% 3.9%;
-        --popover-foreground: 0 0% 98%;
-        --primary: 0 0% 98%;
-        --primary-foreground: 0 0% 9%;
-        --secondary: 0 0% 14.9%;
-        --secondary-foreground: 0 0% 98%;
-        --muted: 0 0% 14.9%;
-        --muted-foreground: 0 0% 63.9%;
-        --accent: 0 0% 14.9%;
-        --accent-foreground: 0 0% 98%;
-        --destructive: 0 62.8% 30.6%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 14.9%;
-        --input: 0 0% 14.9%;
-        --ring: 0 0% 83.1%;
-        --chart-1: 220 70% 50%;
-        --chart-2: 160 60% 45%;
-        --chart-3: 30 80% 55%;
-        --chart-4: 280 65% 60%;
-        --chart-5: 340 75% 55%;
+        --border: 38 28% 88%;
+        --input: 38 28% 88%;
+        --ring: 165 58% 14%;
+        --radius: 0.75rem;
     }
 }
 
@@ -78,38 +32,103 @@ code {
         @apply border-border;
     }
     body {
-        @apply bg-background text-foreground;
+        @apply bg-alabaster text-ink;
+        font-family: 'Outfit', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+    h1, h2, h3, h4 {
+        font-family: 'Playfair Display', serif;
+    }
+    ::selection {
+        background: #C2A26C;
+        color: #fff;
     }
 }
 
-@layer base {
-    [data-debug-wrapper="true"] {
-        display: contents !important;
-    }
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #F3EFE9; }
+::-webkit-scrollbar-thumb { background: #C2A26C; border-radius: 999px; border: 2px solid #F3EFE9; }
+::-webkit-scrollbar-thumb:hover { background: #0F3830; }
 
-    [data-debug-wrapper="true"] > * {
-        margin-left: inherit;
-        margin-right: inherit;
-        margin-top: inherit;
-        margin-bottom: inherit;
-        padding-left: inherit;
-        padding-right: inherit;
-        padding-top: inherit;
-        padding-bottom: inherit;
-        column-gap: inherit;
-        row-gap: inherit;
-        gap: inherit;
-        border-left-width: inherit;
-        border-right-width: inherit;
-        border-top-width: inherit;
-        border-bottom-width: inherit;
-        border-left-style: inherit;
-        border-right-style: inherit;
-        border-top-style: inherit;
-        border-bottom-style: inherit;
-        border-left-color: inherit;
-        border-right-color: inherit;
-        border-top-color: inherit;
-        border-bottom-color: inherit;
-    }
+.font-arabic { font-family: 'Amiri', serif; direction: rtl; }
+
+/* Offset for sticky header when scrolling to anchors */
+.prose-quran h2,
+.prose-quran h3 {
+    scroll-margin-top: 100px;
+}
+
+/* Reading content styling for materi HTML */
+.prose-quran {
+    color: #2a302d;
+    font-size: 1.075rem;
+    line-height: 1.9;
+}
+.prose-quran h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    color: #0F3830;
+    margin-top: 2.75rem;
+    margin-bottom: 1rem;
+    font-weight: 600;
+    position: relative;
+    padding-left: 1rem;
+}
+.prose-quran h2::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0.35rem; bottom: 0.35rem;
+    width: 4px; border-radius: 999px;
+    background: #C2A26C;
+}
+.prose-quran h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: #174F44;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+}
+.prose-quran p { margin-bottom: 1.25rem; }
+.prose-quran ul { list-style: none; margin: 1.25rem 0; padding: 0; }
+.prose-quran ul li {
+    position: relative;
+    padding-left: 1.75rem;
+    margin-bottom: 0.65rem;
+}
+.prose-quran ul li::before {
+    content: "✦";
+    position: absolute; left: 0;
+    color: #C2A26C;
+    font-size: 0.85rem;
+    top: 0.15rem;
+}
+.prose-quran strong { color: #0F3830; font-weight: 600; }
+.prose-quran em { color: #174F44; }
+.prose-quran a { color: #0F3830; text-decoration: underline; text-underline-offset: 3px; }
+
+.prose-quran blockquote.verse {
+    background: linear-gradient(135deg, #0F3830, #0A2620);
+    color: #fdf8ee;
+    border-radius: 1rem;
+    padding: 1.75rem 2rem;
+    margin: 2rem 0;
+    text-align: center;
+}
+.prose-quran blockquote.verse {
+    font-family: 'Amiri', serif;
+    font-size: 1.9rem;
+    line-height: 2.4;
+    direction: rtl;
+}
+.prose-quran blockquote.verse span {
+    display: block;
+    direction: ltr;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #C2A26C;
+    margin-top: 0.75rem;
+    font-style: italic;
 }
