@@ -56,7 +56,7 @@ export default function MaterialCard({ material }) {
           onClick={onBookmark}
           data-testid={`bookmark-btn-${material.id}`}
           aria-label="Simpan ke bookmark"
-          className="absolute top-3 right-3 grid place-items-center w-9 h-9 rounded-full bg-white/90 hover:bg-white transition-colors text-emerald shadow"
+          className="absolute top-3 right-3 grid place-items-center w-9 h-9 rounded-full bg-white/90 hover:bg-white transition-colors text-emerald-deep shadow"
         >
           {marked ? (
             <BookmarkCheck size={18} className="text-gold" />

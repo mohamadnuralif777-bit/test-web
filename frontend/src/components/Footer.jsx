@@ -45,6 +45,11 @@ export default function Footer() {
                   Bookmark Saya
                 </Link>
               </li>
+              <li>
+                <Link to="/admin" data-testid="footer-admin-link" className="hover:text-gold transition-colors">
+                  Kelola Materi (Admin)
+                </Link>
+              </li>
             </ul>
           </div>
 

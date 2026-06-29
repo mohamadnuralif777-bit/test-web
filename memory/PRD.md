@@ -64,3 +64,10 @@ Table of Contents did not work after deployment.
 - Thumbnails: material cards now show cover image (material.thumbnail || category illustration);
   added `thumbnail` field to backend MaterialIn + admin form field.
 - Hero redesigned with multi-color gradient + floating illustration cluster.
+
+## Update (2026-06-29) — Admin access + Dark mode
+- Added visible Admin entry point: "Kelola Materi (Admin)" link in footer -> /admin (token gate).
+- Dark mode (Islamic night): toggle (sun/moon) in header, persisted in localStorage 'qh_theme',
+  pre-applied via inline script in index.html (no flash). Implemented via `.dark` CSS overrides
+  remapping alabaster/sand/ink/white surfaces + shadcn hsl tokens + prose-quran dark colors.
+  Category gradients & verse boxes retained for vibrant night look.

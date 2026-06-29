@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { BookOpen, Bookmark, Search, Menu, X } from "lucide-react";
+import { BookOpen, Bookmark, Search, Menu, X, Sun, Moon } from "lucide-react";
 import { getBookmarks } from "@/lib/storage";
 
 const navItems = [
@@ -12,7 +12,21 @@ export default function Header() {
   const [count, setCount] = useState(0);
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
+  const [dark, setDark] = useState(
+    () =>
+      typeof document !== "undefined" &&
+      document.documentElement.classList.contains("dark")
+  );
   const navigate = useNavigate();
+
+  const toggleTheme = () => {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    try {
+      localStorage.setItem("qh_theme", next ? "dark" : "light");
+    } catch (e) {}
+  };
 
   useEffect(() => {
     const update = () => setCount(getBookmarks().length);
@@ -85,6 +99,15 @@ export default function Header() {
                 className="bg-transparent outline-none text-sm px-2 py-1 w-36 placeholder:text-muted-foreground"
               />
             </form>
+
+            <button
+              onClick={toggleTheme}
+              data-testid="theme-toggle"
+              title="Ganti tema"
+              className="grid place-items-center w-10 h-10 rounded-full hover:bg-sand transition-colors text-emerald"
+            >
+              {dark ? <Sun size={20} strokeWidth={1.8} /> : <Moon size={20} strokeWidth={1.8} />}
+            </button>
 
             <Link
               to="/bookmark"
