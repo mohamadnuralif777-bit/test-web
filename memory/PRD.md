@@ -40,3 +40,13 @@ Table of Contents did not work after deployment.
 - P2: Deep-link via URL hash to ToC sections.
 - P2: User accounts to sync bookmarks/progress across devices.
 - P2: Migrate FastAPI startup/shutdown to lifespan context manager.
+
+## Update (2026-06-29) — Interactive HTML import fix
+- Problem: uploaded standalone interactive HTML books lost their design (CSS/JS stripped).
+- Fix: new `MaterialContent` component renders full-document HTML inside an auto-resizing
+  iframe (srcDoc, sandbox allow-scripts+same-origin) preserving original CSS/JS/design;
+  simple rich-text snippets still use site styling + Table of Contents.
+- Admin importer now stores the FULL original HTML (not just <body>); backend make_excerpt()
+  strips head/style/script so excerpts stay clean.
+- MateriDetail branches: full-doc mode = slim header + iframe (no ToC); snippet mode = hero + ToC.
+- Verified: imported user's "Adab Terhadap Guru (Interaktif)" — renders identically to source.

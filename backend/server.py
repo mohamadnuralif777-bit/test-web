@@ -56,6 +56,15 @@ def slugify(text: str) -> str:
     return text[:60].strip("-") or "materi"
 
 
+def make_excerpt(html: str) -> str:
+    # Drop head/style/script blocks so CSS/JS never leaks into the excerpt
+    cleaned = re.sub(r"<head[\s\S]*?</head>", " ", html, flags=re.IGNORECASE)
+    cleaned = re.sub(r"<(script|style)[\s\S]*?</\1>", " ", cleaned, flags=re.IGNORECASE)
+    plain = re.sub(r"<[^>]+>", " ", cleaned)
+    plain = re.sub(r"\s+", " ", plain).strip()
+    return plain[:220]
+
+
 async def require_admin(x_admin_token: str = Header(default="")):
     if not ADMIN_TOKEN or x_admin_token != ADMIN_TOKEN:
         raise HTTPException(status_code=401, detail="Token admin tidak valid")
@@ -153,8 +162,7 @@ async def create_material(payload: MaterialIn, _: bool = Depends(require_admin))
     doc = payload.model_dump()
     doc["id"] = mid
     if not doc.get("excerpt"):
-        plain = re.sub(r"<[^>]+>", " ", doc["content_html"])
-        doc["excerpt"] = re.sub(r"\s+", " ", plain).strip()[:220]
+        doc["excerpt"] = make_excerpt(doc["content_html"])
     doc["created_at"] = datetime.now(timezone.utc).isoformat()
     await db.materials.insert_one(doc)
     doc.pop("_id", None)
@@ -168,8 +176,7 @@ async def update_material(material_id: str, payload: MaterialIn, _: bool = Depen
         raise HTTPException(status_code=404, detail="Materi tidak ditemukan")
     update = payload.model_dump(exclude={"id"})
     if not update.get("excerpt"):
-        plain = re.sub(r"<[^>]+>", " ", update["content_html"])
-        update["excerpt"] = re.sub(r"\s+", " ", plain).strip()[:220]
+        update["excerpt"] = make_excerpt(update["content_html"])
     await db.materials.update_one({"id": material_id}, {"$set": update})
     doc = await db.materials.find_one({"id": material_id}, {"_id": 0})
     return doc

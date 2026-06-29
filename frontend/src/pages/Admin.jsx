@@ -22,6 +22,7 @@ import {
   deleteMaterial,
 } from "@/lib/api";
 import { CATEGORY_LABELS } from "@/components/MaterialCard";
+import MaterialContent, { isFullDocument } from "@/components/MaterialContent";
 
 const TOKEN_KEY = "qh_admin_token";
 const LEVELS = ["Pemula", "Menengah", "Lanjutan"];
@@ -126,21 +127,22 @@ export default function Admin() {
     const file = e.target.files?.[0];
     if (!file) return;
     const text = await file.text();
+    let title = "";
     try {
       const doc = new DOMParser().parseFromString(text, "text/html");
       const h1 = doc.querySelector("h1");
       const titleTag = doc.querySelector("title");
-      const body = doc.body;
-      const inner = body ? body.innerHTML.trim() : text;
-      setForm((f) => ({
-        ...f,
-        title: f.title || (h1?.textContent || titleTag?.textContent || file.name.replace(/\.html?$/i, "")).trim(),
-        content_html: inner || text,
-      }));
+      title = (h1?.textContent || titleTag?.textContent || file.name.replace(/\.html?$/i, "")).trim();
     } catch {
-      setForm((f) => ({ ...f, content_html: text }));
+      title = file.name.replace(/\.html?$/i, "");
     }
-    flash("File HTML dimuat ke editor");
+    // Keep the FULL original HTML so its own CSS/JS/design is preserved.
+    setForm((f) => ({
+      ...f,
+      title: f.title || title,
+      content_html: text,
+    }));
+    flash("File HTML dimuat (desain & interaktivitas asli dipertahankan)");
     e.target.value = "";
   };
 
@@ -381,22 +383,31 @@ export default function Admin() {
           <div className="bg-white border border-border rounded-2xl p-6">
             <div className="flex items-center gap-2 text-sm font-medium text-emerald mb-4">
               <Eye size={16} /> Pratinjau
+              {isFullDocument(form.content_html) && (
+                <span className="text-xs text-gold font-normal">
+                  · dokumen interaktif (desain asli dipertahankan)
+                </span>
+              )}
             </div>
-            {form.title_arabic && (
-              <p className="font-arabic text-2xl text-gold text-right" dir="rtl">
-                {form.title_arabic}
-              </p>
+            {!isFullDocument(form.content_html) && (
+              <>
+                {form.title_arabic && (
+                  <p className="font-arabic text-2xl text-gold text-right" dir="rtl">
+                    {form.title_arabic}
+                  </p>
+                )}
+                <h3 className="font-serif text-2xl font-bold text-emerald mb-4">
+                  {form.title || "Judul materi"}
+                </h3>
+              </>
             )}
-            <h3 className="font-serif text-2xl font-bold text-emerald">
-              {form.title || "Judul materi"}
-            </h3>
-            <div
-              data-testid="admin-preview"
-              className="prose-quran max-w-none mt-4"
-              dangerouslySetInnerHTML={{
-                __html: form.content_html || "<p>Konten akan tampil di sini...</p>",
-              }}
-            />
+            <div data-testid="admin-preview">
+              <MaterialContent
+                html={
+                  form.content_html || "<p>Konten akan tampil di sini...</p>"
+                }
+              />
+            </div>
           </div>
         </div>
 

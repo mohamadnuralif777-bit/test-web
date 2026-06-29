@@ -19,6 +19,7 @@ import {
   toggleCompleted,
 } from "@/lib/storage";
 import { CATEGORY_LABELS } from "@/components/MaterialCard";
+import MaterialContent, { isFullDocument } from "@/components/MaterialContent";
 
 const slug = (text) =>
   text
@@ -42,6 +43,8 @@ export default function MateriDetail() {
   const [marked, setMarked] = useState(false);
   const [done, setDone] = useState(false);
 
+  const fullDoc = material ? isFullDocument(material.content_html) : false;
+
   useEffect(() => {
     if (material) {
       setMarked(isBookmarked(material.id));
@@ -49,19 +52,15 @@ export default function MateriDetail() {
     }
   }, [material]);
 
-  // Build Table of Contents from rendered headings (navigation fix)
+  // Build Table of Contents (only for rich-text snippet materials)
   useEffect(() => {
-    if (!material || !contentRef.current) return;
+    if (!material || fullDoc || !contentRef.current) return;
     const headings = Array.from(
       contentRef.current.querySelectorAll("h2, h3")
     );
     const items = headings.map((h, i) => {
       if (!h.id) h.id = `${slug(h.textContent)}-${i}`;
-      return {
-        index: i,
-        text: h.textContent,
-        level: h.tagName === "H2" ? 2 : 3,
-      };
+      return { index: i, text: h.textContent, level: h.tagName === "H2" ? 2 : 3 };
     });
     setToc(items);
     setActiveIndex(0);
@@ -79,17 +78,14 @@ export default function MateriDetail() {
     );
     headings.forEach((h) => observer.observe(h));
     return () => observer.disconnect();
-  }, [material]);
+  }, [material, fullDoc]);
 
-  // Reading progress bar
+  // Reading progress bar (whole page scroll)
   useEffect(() => {
     const onScroll = () => {
-      const el = contentRef.current;
-      if (!el) return;
-      const total = el.offsetTop + el.offsetHeight - window.innerHeight;
-      const scrolled = window.scrollY - el.offsetTop + window.innerHeight * 0.4;
-      const pct = Math.max(0, Math.min(100, (scrolled / (el.offsetHeight)) * 100));
-      setProgress(pct);
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
@@ -122,9 +118,72 @@ export default function MateriDetail() {
       </div>
     );
 
+  const ActionButtons = () => (
+    <div className="flex flex-wrap gap-3">
+      <button
+        data-testid="detail-bookmark-btn"
+        onClick={() => setMarked(toggleBookmark(material.id))}
+        className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors border ${
+          marked
+            ? "bg-gold text-white border-gold"
+            : "border-border text-emerald hover:bg-sand bg-white"
+        }`}
+      >
+        {marked ? <BookmarkCheck size={17} /> : <Bookmark size={17} />}
+        {marked ? "Tersimpan" : "Simpan"}
+      </button>
+      <button
+        data-testid="detail-complete-btn"
+        onClick={() => setDone(toggleCompleted(material.id))}
+        className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors border ${
+          done
+            ? "bg-emerald text-white border-emerald"
+            : "border-border text-emerald hover:bg-sand bg-white"
+        }`}
+      >
+        {done ? <CheckCircle2 size={17} /> : <Circle size={17} />}
+        {done ? "Selesai dipelajari" : "Tandai selesai"}
+      </button>
+    </div>
+  );
+
+  // -------- Full interactive document mode (iframe, preserves original design) --------
+  if (fullDoc) {
+    return (
+      <div data-testid="materi-detail-page">
+        <div className="fixed top-[72px] left-0 right-0 z-30 h-1 bg-sand">
+          <div
+            data-testid="reading-progress-bar"
+            className="h-full bg-gold transition-all duration-150"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+
+        <div className="bg-emerald-deep text-white">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-between gap-4 flex-wrap">
+            <Link
+              to={`/materi?category=${material.category}`}
+              data-testid="back-link"
+              className="inline-flex items-center gap-2 text-sm text-white/80 hover:text-gold transition-colors"
+            >
+              <ArrowLeft size={16} /> {CATEGORY_LABELS[material.category]}
+            </Link>
+            <ActionButtons />
+          </div>
+        </div>
+
+        <div className="max-w-6xl mx-auto px-2 sm:px-4 lg:px-6 py-6">
+          <div className="rounded-2xl overflow-hidden border border-border bg-white shadow-sm">
+            <MaterialContent html={material.content_html} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // -------- Rich-text snippet mode (site styling + Table of Contents) --------
   return (
     <div data-testid="materi-detail-page">
-      {/* Reading progress */}
       <div className="fixed top-[72px] left-0 right-0 z-30 h-1 bg-sand">
         <div
           data-testid="reading-progress-bar"
@@ -133,7 +192,6 @@ export default function MateriDetail() {
         />
       </div>
 
-      {/* Hero band */}
       <div className="bg-emerald-deep text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
           <Link
@@ -143,12 +201,14 @@ export default function MateriDetail() {
           >
             <ArrowLeft size={16} /> {CATEGORY_LABELS[material.category]}
           </Link>
-          <p
-            className="font-arabic text-3xl sm:text-4xl text-gold mt-6 text-right leading-loose"
-            dir="rtl"
-          >
-            {material.title_arabic}
-          </p>
+          {material.title_arabic && (
+            <p
+              className="font-arabic text-3xl sm:text-4xl text-gold mt-6 text-right leading-loose"
+              dir="rtl"
+            >
+              {material.title_arabic}
+            </p>
+          )}
           <h1
             data-testid="lesson-detail-title"
             className="font-serif text-4xl sm:text-5xl font-bold mt-2 leading-tight max-w-3xl"
@@ -167,41 +227,12 @@ export default function MateriDetail() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="lg:grid lg:grid-cols-[1fr_260px] lg:gap-12">
-          {/* Content */}
           <article className="min-w-0">
-            <div className="flex flex-wrap gap-3 mb-8">
-              <button
-                data-testid="detail-bookmark-btn"
-                onClick={() => setMarked(toggleBookmark(material.id))}
-                className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors border ${
-                  marked
-                    ? "bg-gold text-white border-gold"
-                    : "border-border text-emerald hover:bg-sand"
-                }`}
-              >
-                {marked ? <BookmarkCheck size={17} /> : <Bookmark size={17} />}
-                {marked ? "Tersimpan" : "Simpan"}
-              </button>
-              <button
-                data-testid="detail-complete-btn"
-                onClick={() => setDone(toggleCompleted(material.id))}
-                className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors border ${
-                  done
-                    ? "bg-emerald text-white border-emerald"
-                    : "border-border text-emerald hover:bg-sand"
-                }`}
-              >
-                {done ? <CheckCircle2 size={17} /> : <Circle size={17} />}
-                {done ? "Selesai dipelajari" : "Tandai selesai"}
-              </button>
+            <div className="mb-8">
+              <ActionButtons />
             </div>
 
-            <div
-              ref={contentRef}
-              data-testid="lesson-content"
-              className="prose-quran max-w-none"
-              dangerouslySetInnerHTML={{ __html: material.content_html }}
-            />
+            <MaterialContent html={material.content_html} forwardRef={contentRef} />
 
             <div className="mt-12 p-6 rounded-2xl bg-sand border border-border flex flex-col sm:flex-row items-start sm:items-center gap-4 justify-between">
               <div>
@@ -222,7 +253,6 @@ export default function MateriDetail() {
             </div>
           </article>
 
-          {/* Table of Contents */}
           <aside className="hidden lg:block">
             <div className="sticky top-28">
               <div className="flex items-center gap-2 text-sm font-semibold text-emerald mb-4">
