@@ -1,0 +1,42 @@
+# Quran Hub — PRD
+
+## Problem Statement
+Rebuild & upgrade the Islamic learning platform "Quran Hub" (Indonesian) from scratch with a
+brand-new premium design, far better than the previous deployed version
+(quran-hub-96.emergent.host). Key complaint to fix: in-page navigation inside a lesson ("materi")
+Table of Contents did not work after deployment.
+
+## User Choices
+- Combination upgrade (new design + new features + bug fix).
+- Brand-new, distinctly different & more premium design ("bebaskan kreativitas").
+- AI Tutor kept, using Claude Sonnet 4.6 (streaming).
+- Audio murottal: SKIPPED for now (deferred by user).
+- Extra features: search materials, bookmark, learning progress.
+- Materi content is HTML-based; user has a backup to import later.
+
+## Architecture
+- Frontend: React 19 + React Router 7 + Tailwind + framer-motion + lucide-react + react-query.
+- Backend: FastAPI + MongoDB (motor). Self-seeds 6 categories + 8 materials on startup.
+- AI Tutor: emergentintegrations LlmChat (anthropic/claude-sonnet-4-6), SSE streaming, history in Mongo.
+- Bookmarks & progress: client-side localStorage (no auth).
+
+## Design
+- "Quiet Luxury" Islamic: Deep Emerald (#0F3830) + Matte Gold (#C2A26C) on Alabaster (#FDFBF7).
+- Fonts: Playfair Display (headings), Outfit (body), Amiri (Arabic).
+
+## Implemented (2026-06-29)
+- Home (hero, category grid, progress band, featured materials).
+- Materi list with search + category filter chips.
+- Materi detail with rich HTML rendering + robust Table of Contents navigation (BUG FIXED:
+  scrollTo re-queries headings + scrollIntoView, IntersectionObserver active sync).
+- Bookmark system (header badge count + /bookmark page).
+- Learning progress (mark complete + home percentage).
+- Floating AI Tutor chat panel with streaming (claude-sonnet-4-6).
+- Tested: 100% backend (10 pytest) + 100% frontend.
+
+## Backlog / Next
+- P1: Audio murottal player (deferred by user) — likely per-ayah/surah via public API or uploads.
+- P1: Import user's real HTML materi backup (admin/upload flow or seed replacement).
+- P2: Deep-link via URL hash to ToC sections.
+- P2: User accounts to sync bookmarks/progress across devices.
+- P2: Migrate FastAPI startup/shutdown to lifespan context manager.
