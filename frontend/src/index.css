@@ -54,6 +54,15 @@
 
 .font-arabic { font-family: 'Amiri', serif; direction: rtl; }
 
+@layer components {
+    .input {
+        @apply w-full bg-sand border border-transparent rounded-xl px-4 py-2.5 text-sm outline-none transition-all;
+    }
+    .input:focus {
+        @apply ring-2 ring-gold bg-white border-border;
+    }
+}
+
 /* Offset for sticky header when scrolling to anchors */
 .prose-quran h2,
 .prose-quran h3 {

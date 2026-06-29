@@ -8,6 +8,7 @@ import Home from "@/pages/Home";
 import MateriList from "@/pages/MateriList";
 import MateriDetail from "@/pages/MateriDetail";
 import Bookmarks from "@/pages/Bookmarks";
+import Admin from "@/pages/Admin";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -29,6 +30,7 @@ function App() {
             <Route path="/materi" element={<MateriList />} />
             <Route path="/materi/:id" element={<MateriDetail />} />
             <Route path="/bookmark" element={<Bookmarks />} />
+            <Route path="/admin" element={<Admin />} />
           </Routes>
         </main>
         <Footer />

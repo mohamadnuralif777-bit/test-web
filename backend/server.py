@@ -1,9 +1,10 @@
-from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi import FastAPI, APIRouter, HTTPException, Header, Depends
 from fastapi.responses import StreamingResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
+import re
 import json
 import logging
 from pathlib import Path
@@ -23,6 +24,7 @@ client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
+ADMIN_TOKEN = os.environ.get('ADMIN_TOKEN')
 
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
@@ -34,6 +36,30 @@ logger = logging.getLogger(__name__)
 class ChatRequest(BaseModel):
     session_id: str
     message: str
+
+
+class MaterialIn(BaseModel):
+    title: str
+    title_arabic: str = ""
+    category: str
+    level: str = "Pemula"
+    duration: int = 15
+    excerpt: str = ""
+    content_html: str
+    id: Optional[str] = None
+
+
+def slugify(text: str) -> str:
+    text = text.lower().strip()
+    text = re.sub(r"[^a-z0-9\s-]", "", text)
+    text = re.sub(r"\s+", "-", text)
+    return text[:60].strip("-") or "materi"
+
+
+async def require_admin(x_admin_token: str = Header(default="")):
+    if not ADMIN_TOKEN or x_admin_token != ADMIN_TOKEN:
+        raise HTTPException(status_code=401, detail="Token admin tidak valid")
+    return True
 
 
 async def seed_database():
@@ -103,6 +129,58 @@ async def get_stats():
     total = await db.materials.count_documents({})
     cats = await db.categories.count_documents({})
     return {"total_materials": total, "total_categories": cats}
+
+
+# ----------------------------- Admin CRUD -----------------------------
+@api_router.post("/admin/verify")
+async def admin_verify(_: bool = Depends(require_admin)):
+    return {"ok": True}
+
+
+@api_router.post("/admin/materials")
+async def create_material(payload: MaterialIn, _: bool = Depends(require_admin)):
+    valid_cats = {c["id"] for c in CATEGORIES}
+    if payload.category not in valid_cats:
+        raise HTTPException(status_code=400, detail="Kategori tidak valid")
+
+    mid = payload.id or slugify(payload.title)
+    base = mid
+    n = 1
+    while await db.materials.find_one({"id": mid}):
+        n += 1
+        mid = f"{base}-{n}"
+
+    doc = payload.model_dump()
+    doc["id"] = mid
+    if not doc.get("excerpt"):
+        plain = re.sub(r"<[^>]+>", " ", doc["content_html"])
+        doc["excerpt"] = re.sub(r"\s+", " ", plain).strip()[:220]
+    doc["created_at"] = datetime.now(timezone.utc).isoformat()
+    await db.materials.insert_one(doc)
+    doc.pop("_id", None)
+    return doc
+
+
+@api_router.put("/admin/materials/{material_id}")
+async def update_material(material_id: str, payload: MaterialIn, _: bool = Depends(require_admin)):
+    existing = await db.materials.find_one({"id": material_id})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Materi tidak ditemukan")
+    update = payload.model_dump(exclude={"id"})
+    if not update.get("excerpt"):
+        plain = re.sub(r"<[^>]+>", " ", update["content_html"])
+        update["excerpt"] = re.sub(r"\s+", " ", plain).strip()[:220]
+    await db.materials.update_one({"id": material_id}, {"$set": update})
+    doc = await db.materials.find_one({"id": material_id}, {"_id": 0})
+    return doc
+
+
+@api_router.delete("/admin/materials/{material_id}")
+async def delete_material(material_id: str, _: bool = Depends(require_admin)):
+    res = await db.materials.delete_one({"id": material_id})
+    if res.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Materi tidak ditemukan")
+    return {"ok": True, "deleted": material_id}
 
 
 SYSTEM_PROMPT = (
